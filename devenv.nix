@@ -8,6 +8,10 @@
 
 {
   languages = {
+    javascript = {
+      enable = true;
+      pnpm.enable = true;
+    };
     scala = {
       enable = true;
       sbt.enable = true;

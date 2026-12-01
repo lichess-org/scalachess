@@ -118,18 +118,23 @@ case class BinaryFen(value: Array[Byte]) extends AnyVal:
     else CheckCount()
 
     val crazyData = if variant.crazyhouse then
-      val (wp, bp) = readNibbles(reader)
-      val (wn, bn) = readNibbles(reader)
-      val (wb, bb) = readNibbles(reader)
-      val (wr, br) = readNibbles(reader)
-      val (wq, bq) = readNibbles(reader)
+      val loPockets = readPockets(reader)
+      val promoted = Bitboard(readLong(reader))
+      val hiPockets = readPockets(reader)
       Some(
         Crazyhouse.Data(
-          pockets = ByColor(
-            white = Crazyhouse.Pocket(pawn = wp, knight = wn, bishop = wb, rook = wr, queen = wq),
-            black = Crazyhouse.Pocket(pawn = bp, knight = bn, bishop = bb, rook = br, queen = bq)
+          pockets = loPockets.zip(
+            hiPockets,
+            (l, h) =>
+              Crazyhouse.Pocket(
+                pawn = l.pawn | (h.pawn << 4),
+                knight = l.knight | (h.knight << 4),
+                bishop = l.bishop | (h.bishop << 4),
+                rook = l.rook | (h.rook << 4),
+                queen = l.queen | (h.queen << 4)
+              )
           ),
-          promoted = Bitboard(readLong(reader))
+          promoted = promoted
         )
       )
     else None
@@ -245,12 +250,19 @@ object BinaryFen:
       else if position.variant.crazyhouse then
         val crazyData = position.crazyData.getOrElse(Crazyhouse.Data.init)
         val pockets = crazyData.pockets
-        writeNibbles(builder, pockets.white.pawn, pockets.black.pawn)
-        writeNibbles(builder, pockets.white.knight, pockets.black.knight)
-        writeNibbles(builder, pockets.white.bishop, pockets.black.bishop)
-        writeNibbles(builder, pockets.white.rook, pockets.black.rook)
-        writeNibbles(builder, pockets.white.queen, pockets.black.queen)
-        if crazyData.promoted.nonEmpty then writeLong(builder, crazyData.promoted.value)
+        writePockets(builder, pockets)
+        val hiPockets = pockets.map(pocket =>
+          Crazyhouse.Pocket(
+            pawn = pocket.pawn >>> 4,
+            knight = pocket.knight >>> 4,
+            bishop = pocket.bishop >>> 4,
+            rook = pocket.rook >>> 4,
+            queen = pocket.queen >>> 4
+          )
+        )
+        if crazyData.promoted.nonEmpty || hiPockets.exists(_.nonEmpty) then
+          writeLong(builder, crazyData.promoted.value)
+        if hiPockets.exists(_.nonEmpty) then writePockets(builder, hiPockets)
 
     builder.result()
 
@@ -296,7 +308,7 @@ object BinaryFen:
       n & 0x7fff_ffff
 
     def writeNibbles(builder: ArrayBuilder[Byte], lo: Int, hi: Int): Unit =
-      builder.addOne((lo | (hi << 4)).toByte)
+      builder.addOne(((lo & 0xf) | (hi << 4)).toByte)
 
     def readNibbles(reader: Iterator[Byte]): (Int, Int) =
       val b = reader.next()
@@ -328,4 +340,22 @@ object BinaryFen:
         whiteQueenSide = whiteRooks.first.exists(r => r.value < whiteKing.value),
         blackKingSide = blackRooks.last.exists(r => r.value > blackKing.value),
         blackQueenSide = blackRooks.first.exists(r => r.value < blackKing.value)
+      )
+
+    def writePockets(builder: ArrayBuilder[Byte], pockets: Crazyhouse.Pockets): Unit =
+      writeNibbles(builder, pockets.white.pawn, pockets.black.pawn)
+      writeNibbles(builder, pockets.white.knight, pockets.black.knight)
+      writeNibbles(builder, pockets.white.bishop, pockets.black.bishop)
+      writeNibbles(builder, pockets.white.rook, pockets.black.rook)
+      writeNibbles(builder, pockets.white.queen, pockets.black.queen)
+
+    def readPockets(reader: Iterator[Byte]): Crazyhouse.Pockets =
+      val (wp, bp) = readNibbles(reader)
+      val (wn, bn) = readNibbles(reader)
+      val (wb, bb) = readNibbles(reader)
+      val (wr, br) = readNibbles(reader)
+      val (wq, bq) = readNibbles(reader)
+      ByColor(
+        white = Crazyhouse.Pocket(pawn = wp, knight = wn, bishop = wb, rook = wr, queen = wq),
+        black = Crazyhouse.Pocket(pawn = bp, knight = bn, bishop = bb, rook = br, queen = bq)
       )

@@ -99,6 +99,17 @@ class BinaryFenTest extends ScalaCheckSuite:
       Crazyhouse,
       FullFen("r~n~b~q~kb~n~r~/pppppppp/8/8/8/8/PPPPPPPP/RN~BQ~KB~NR/ w KQkq - 0 1")
     )
+    assertRoundtrip(Crazyhouse, FullFen("4k3/8/8/8/8/8/8/4K3/PPPPPPPPPPPPPPPP w - - 0 1"))
+    assertRoundtrip(Crazyhouse, FullFen("4k3/8/8/8/8/8/8/4K3/pppppppppppppppp b - - 0 1"))
+    assertRoundtrip(Crazyhouse, FullFen("rn2k3/8/8/8/8/8/8/4K3/PPPPPPPPPPPPPPPQQnbbr w - - 0 1"))
+    assertRoundtrip(
+      Crazyhouse,
+      FullFen("4k3/8/8/8/8/8/8/Q~3K2q~/PPPPPPPPPPPPPPPPpppppppppppppppp w - - 0 1")
+    )
+    val diversePockets =
+      ("P" * 0xff) + ("N" * 0x12) + ("B" * 0x23) + ("R" * 0x34) + ("Q" * 0x45) +
+        ("p" * 0x56) + ("n" * 0x67) + ("b" * 0x78) + ("r" * 0x89) + ("q" * 0x9a)
+    assertRoundtrip(Crazyhouse, FullFen(s"4k3/8/8/8/8/8/8/4K3/$diversePockets w - - 0 1"))
 
   test("fen fixtures roundtrip"):
     for fen <- FenFixtures.fens do assertRoundtrip(Standard, fen)
@@ -165,6 +176,21 @@ class BinaryFenTest extends ScalaCheckSuite:
       Crazyhouse,
       FullFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR/ w KQkq - 0 1"),
       "ffff00000000ffff2d844ad200000000111111113e955be30000010000000000"
+    )
+    assertPersistence(
+      Crazyhouse,
+      FullFen("4k3/8/8/8/8/8/8/4K3/PPPPPPPPPPPPPPPP w - - 0 1"),
+      "1000000000000010ba000001000000000000000000000000000100000000"
+    )
+    assertPersistence(
+      Crazyhouse,
+      FullFen("4k3/8/8/8/8/8/8/Q~3K3/pppppppppppppppp b - - 0 1"),
+      "1000000000000011a80f000101000000000000000000000000011000000000"
+    )
+    assertPersistence(
+      Crazyhouse,
+      FullFen(s"4k3/8/8/8/8/8/8/4K3/${"N" * 16}${"R" * 33}${"b" * 18}${"q" * 64} w - - 0 1"),
+      "1000000000000010ba000001000020010000000000000000000001100240"
     )
 
   private def assertRoundtrip(variant: Variant, fen: FullFen) =

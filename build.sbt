@@ -75,7 +75,7 @@ lazy val testKit = project
     libraryDependencies ++= List(
       "org.scalacheck" %% "scalacheck" % "1.20.0",
       "org.typelevel" %% "literally" % "1.2.0",
-      "org.scalameta" %% "munit" % "1.3.6" % Test,
+      "org.scalameta" %% "munit" % "1.3.7" % Test,
       "org.scalameta" %% "munit-scalacheck" % "1.3.1" % Test,
       "org.typelevel" %% "weaver-cats" % "0.13.1" % Test,
       "org.typelevel" %% "weaver-scalacheck" % "0.13.1" % Test,

@@ -12,6 +12,14 @@ class HashTest extends ChessTest:
     val game = fenToGame(fen, Standard)
     assertEquals(Hash(game.position), Hash(0x463b_9618))
 
+  test("PositionHash: store the full 32-bit hash"):
+    val fen = FullFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+    val game = fenToGame(fen, Standard)
+    assertEquals(
+      PositionHash(Hash(game.position)).value.toList,
+      List(0x46, 0x3b, 0x96, 0x18).map(_.toByte)
+    )
+
   test("Polyglot hasher: match after 1. e4"):
     val fen = FullFen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
     val game = fenToGame(fen, Standard)

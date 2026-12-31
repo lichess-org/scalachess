@@ -31,6 +31,13 @@ class ThreefoldRepetitionTest extends ChessTest:
     val replay = Replay.mainline(pgn).flatMap(_.valid).toOption.get
     assertEquals(replay.moves.size, 157)
     assert(replay.moves.forall(!_.after.threefoldRepetition))
+  test("no false threefold on constructed collision (https://lichess.org/game/r6aY26FF)"):
+    val pgn = format.pgn.PgnStr(
+      "e4 e5 Nf3 Nc6 Bc4 Bc5 Be6 Nge7 Ng5 Nd5 Nh3 Nb8 Nc3 Bd6 Bf5 Qf6 Be6 Qf5 Rg1 Ne7 Qf3 Ng8 Nf4 Ne7 Nd3 Nbc6 Qh3 Ba3 Nd5 Nb4 Qg4 Rf8 Nf6+ Kd8 Rh1 Rb8 Kf1 Nbc6"
+    )
+    val replay = Replay.mainline(pgn).flatMap(_.valid).toOption.get
+    assertEquals(replay.moves.size, 38)
+    assert(replay.moves.forall(!_.after.threefoldRepetition))
 
 class HalfMoveClockTest extends ChessTest:
 

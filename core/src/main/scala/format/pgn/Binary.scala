@@ -21,8 +21,9 @@ object Binary:
     val pieceInts: Map[String, Int] =
       Map("K" -> 1, "Q" -> 2, "R" -> 3, "N" -> 4, "B" -> 5, "O-O" -> 6, "O-O-O" -> 7)
     val pieceStrs: Map[Int, String] = pieceInts.map { case (k, v) => v -> k }
-    val dropPieceInts: Map[String, Int] = Map("P" -> 1, "Q" -> 2, "R" -> 3, "N" -> 4, "B" -> 5)
-    val dropPieceStrs: Map[Int, String] = dropPieceInts.map { case (k, v) => v -> k }
+    val dropPieceStrs: Map[Int, String] = Map(1 -> "", 2 -> "Q", 3 -> "R", 4 -> "N", 5 -> "B")
+    // Accept legacy P@d2 as well as @d2 when writing.
+    val dropPieceInts: Map[String, Int] = dropPieceStrs.map(_.swap) + ("P" -> 1)
     val promotionInts: Map[String, Int] = Map("" -> 0, "Q" -> 1, "R" -> 2, "N" -> 3, "B" -> 4, "K" -> 6)
     val promotionStrs: Map[Int, String] = promotionInts.map { case (k, v) => v -> k }
     val checkInts: Map[String, Int] = Map("" -> 0, "+" -> 1, "#" -> 2)
@@ -203,7 +204,7 @@ object Binary:
     val FullPawnR = s"^$fileR$posR$promotionR$checkR$$".r
     val CastlingR = s"^(O-O|O-O-O)$checkR$$".r
     val FullPieceR = s"^$pieceR$origR$captureR$posR$checkR$$".r
-    val DropR = s"^([QRNBP])@$posR$checkR$$".r
+    val DropR = s"^([QRNBP]?)@$posR$checkR$$".r
 
   private inline def toInt(b: Byte): Int = b & 0xff
   private def showByte(b: Int): String = "%08d".format(b.toBinaryString.toInt)

@@ -43,7 +43,8 @@ object Dumper:
     SanStr(s"$base${checkOrWinnerSymbol(next)}")
 
   def apply(data: chess.Drop, next: Position): SanStr =
-    SanStr(s"${data.toUci.uci}${checkOrWinnerSymbol(next)}")
+    val role = if data.piece.is(Pawn) then "" else data.piece.role.pgn.toString
+    SanStr(s"$role@${data.square.key}${checkOrWinnerSymbol(next)}")
 
   def apply(data: chess.Move): SanStr =
     apply(data.before, data, data.after)

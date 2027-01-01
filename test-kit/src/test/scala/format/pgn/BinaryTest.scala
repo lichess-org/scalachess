@@ -63,6 +63,12 @@ class BinaryTest extends ChessTest:
     assertEquals(writeMove("O-O-O#"), "01000000,11110000")
   test("drop"):
     assertEquals(writeMove("N@a1"), "01000000,10000010")
+  test("pawn drops keep their binary encoding with or without the P"):
+    val bytes = "01011001,00100010"
+    assertEquals(writeMove("P@d2"), bytes)
+    assertEquals(writeMove("@d2"), bytes)
+    assertEquals(readMove(bytes), "@d2")
+    compareStrAndBin("@d2 @e4+ @g2#")
   test("drop with check"):
     assertEquals(writeMove("N@a1+"), "01000000,10001010")
   test("drop with checkmate"):

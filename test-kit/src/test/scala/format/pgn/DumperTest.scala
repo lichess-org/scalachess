@@ -2,7 +2,7 @@ package chess
 package format.pgn
 
 import chess.format.{ Fen, FullFen }
-import chess.variant.ThreeCheck
+import chess.variant.{ Crazyhouse, ThreeCheck }
 
 import scala.language.implicitConversions
 
@@ -11,6 +11,14 @@ import Square.*
 class DumperTest extends ChessTest:
 
   given Conversion[String, SanStr] = SanStr(_)
+
+  test("omit the pawn letter in Crazyhouse SAN but keep it in UCI"):
+    val position = fenToGame(FullFen("4k3/8/8/8/8/8/8/4K3/PN w - - 0 1"), Crazyhouse).position
+    val drop = position.drop(Pawn, D2).get
+    assertEquals(Dumper(drop), "@d2")
+    assertEquals(drop.toUci.uci, "P@d2")
+    assertEquals(Dumper(position.drop(Pawn, D7).get), "@d7+")
+    assertEquals(Dumper(position.drop(Knight, D2).get), "N@d2")
 
   test("Check with pawn not be checkmate if pawn can be taken en passant"):
     val game = Fen.readWithMoveNumber(FullFen("8/3b4/6R1/1P2kp2/6pp/2N1P3/4KPPP/8 w - -")).get match

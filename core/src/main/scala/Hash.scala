@@ -3,7 +3,8 @@ package chess
 opaque type PositionHash = Array[Byte]
 object PositionHash:
   def apply(value: Array[Byte]): PositionHash = value
-  def apply(h: Hash): PositionHash = Array((h >>> 16).toByte, (h >>> 8).toByte, h.toByte)
+  def apply(h: Hash): PositionHash =
+    Array((h >>> 24).toByte, (h >>> 16).toByte, (h >>> 8).toByte, h.toByte)
   val empty: PositionHash = Array.empty
 
   extension (p: PositionHash)
@@ -17,20 +18,21 @@ object PositionHash:
         // compare only hashes for positions with the same side to move
         var i = Hash.size * 2
         var count = 0
-        val x = p(0)
-        val y = p(1)
-        val z = p(2)
+        val b0 = p(0)
+        val b1 = p(1)
+        val b2 = p(2)
+        val b3 = p(3)
         while i <= p.length - Hash.size && count < times - 1
         do
-          if x == p(i) && y == p(i + 1) && z == p(i + 2) then count += 1
+          if b0 == p(i) && b1 == p(i + 1) && b2 == p(i + 2) && b3 == p(i + 3) then count += 1
           i += Hash.size * 2
         count == times - 1
 
 opaque type Hash = Int
 object Hash:
-  val size = 3
-  def apply(value: Int): Hash = value >>> 8
-  def apply(position: Position): Hash = hashPosition(position) >>> 8
+  val size = 4
+  def apply(value: Int): Hash = value
+  def apply(position: Position): Hash = hashPosition(position)
 
   private def hashPosition(position: Position): Int =
 

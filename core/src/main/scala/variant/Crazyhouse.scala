@@ -42,7 +42,7 @@ case object Crazyhouse
       b1 <- position.board
         .put(piece, square)
         .toRight(ErrorStr(s"Can't drop $role on $square, it's occupied"))
-      b2 = position.withBoard(b1).withCrazyData(d2)
+      b2 = position.withBoard(b1).withCrazyData(d2.unpromote(square))
       _ <- Either.cond(
         kingThreatened(b2.board, position.color).no,
         b2,
@@ -78,7 +78,9 @@ case object Crazyhouse
   private def updateCrazyData(move: Move): Move =
     val after = move.afterWithoutHistory.crazyData.fold(move.afterWithoutHistory): data =>
       val d1 = move.capture.flatMap(move.before.pieceAt).fold(data)(data.store(_, move.dest))
-      val d2 = move.promotion.fold(d1.move(move.orig, move.dest))(_ => d1.promote(move.dest))
+      val d2 = move.castle match
+        case Some(castle) => d1.move(castle.rook, castle.rookTo)
+        case None => move.promotion.fold(d1.move(move.orig, move.dest))(_ => d1.promote(move.dest))
       move.afterWithoutHistory.withCrazyData(d2)
     move.copy(afterWithoutHistory = after)
 
@@ -130,7 +132,7 @@ case object Crazyhouse
           piece = Piece(position.color, role)
           after <- position.board.put(piece, to)
           d2 <- data.drop(piece)
-        yield Drop(piece, to, position, position.withBoard(after).withCrazyData(d2))
+        yield Drop(piece, to, position, position.withBoard(after).withCrazyData(d2.unpromote(to)))
 
   type Pockets = ByColor[Pocket]
 
@@ -153,9 +155,11 @@ case object Crazyhouse
       )
 
     def promote(square: Square): Data = copy(promoted = promoted.add(square))
+    def unpromote(square: Square): Data = copy(promoted = promoted.remove(square))
 
     def move(orig: Square, dest: Square): Data =
-      if promoted.contains(orig) then copy(promoted = promoted.move(orig, dest)) else this
+      if promoted.contains(orig) then copy(promoted = promoted.move(orig, dest))
+      else unpromote(dest)
 
     def isEmpty = pockets.forall(_.isEmpty)
     def size = pockets.reduce(_.size + _.size)

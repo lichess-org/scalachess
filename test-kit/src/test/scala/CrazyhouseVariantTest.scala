@@ -2,8 +2,8 @@ package chess
 
 import cats.syntax.option.*
 import chess.Square.*
-import chess.format.FullFen
 import chess.format.pgn.SanStr
+import chess.format.{ Fen, FullFen, Uci }
 import chess.variant.Crazyhouse
 
 class CrazyhouseVariantTest extends ChessTest:
@@ -369,5 +369,30 @@ class CrazyhouseVariantTest extends ChessTest:
     val fenPosition = FullFen("2q1k1nr/B3bbrb/8/8/8/8/3qN1RB/1Q2KB1R/RRRQQQQQQrrrqqq w Kk - 0 11")
     val game = fenToGame(fenPosition, Crazyhouse)
     assert(game.apply(E1, D2).isRight)
+
+  test("castling with promoted rook"):
+    List(
+      ("4k3/8/8/8/8/8/8/4K2R~/ w K - 0 1", E1, H1, F1),
+      ("4k3/8/8/8/8/8/8/4K2R~/ w K - 0 1", E1, G1, F1),
+      ("4k3/8/8/8/8/8/8/R~3K3/ w Q - 0 1", E1, A1, D1),
+      ("r~3k3/8/8/8/8/8/8/4K3/ b q - 0 1", E8, A8, D8),
+      // king moves to the initial square of the rook
+      ("4k3/8/8/8/8/8/8/5KR~1/ w K - 0 1", F1, G1, F1),
+      // rook stays in place
+      ("4k3/8/8/8/8/8/8/3R~K3/ w Q - 0 1", E1, D1, D1)
+    ).foreach: (fen, orig, dest, rookTo) =>
+      val after = fenToGame(FullFen(fen), Crazyhouse).position.move(Uci.Move(orig, dest)).toOption.get.after
+      assertEquals(after.crazyData.get.promoted, rookTo.bb, fen)
+      val reread = Fen.read(Crazyhouse, Fen.write(after)).get
+      assertEquals(reread.crazyData, after.crazyData, fen)
+      assertEquals(Hash(reread), Hash(after), fen)
+
+  test("moves and drops clear stale promotion flags"):
+    val position = fenToGame(FullFen("4k3/8/8/8/8/8/8/R3K3/N w - - 0 1"), Crazyhouse).position
+    val stale = position.withCrazyData(position.crazyData.get.promote(B1))
+    val moved = stale.move(Uci.Move(A1, B1)).toOption.get.after
+    val dropped = stale.drop(Knight, B1).toOption.get.after
+    assertEquals(moved.crazyData.get.promoted, Bitboard.empty)
+    assertEquals(dropped.crazyData.get.promoted, Bitboard.empty)
 
 case class DropTestCase(fen: FullFen, drops: Option[Set[Square]])

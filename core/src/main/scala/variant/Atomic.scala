@@ -127,8 +127,10 @@ case object Atomic
   /** Since a king cannot capture, K + P vs K + P where none of the pawns can move is an automatic draw
     */
   private def atomicClosedPosition(position: Position) =
+    // Bishops can only mate if there are pawns blocked by their own pawns.
     val closedStructure = position.pieces.forall((square, piece) =>
-      InsufficientMatingMaterial.pawnBlockedByPawn(square, position)
+      (InsufficientMatingMaterial.pawnBlockedByPawn(square, position)
+        && square.nextRank(piece.color).exists(position.colorAt(_).contains(!piece.color)))
         || piece.is(King) || piece.is(Bishop)
     )
     val randomBishop = position.pieces.find { case (_, piece) => piece.is(Bishop) }

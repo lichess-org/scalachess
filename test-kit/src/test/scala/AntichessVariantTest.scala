@@ -182,6 +182,15 @@ g4 {[%emt 0.200]} 34. Rxg4 {[%emt 0.172]} 0-1"""
     assertNot(game.position.autoDraw)
     assertEquals(game.position.status, None)
 
+  test("Not be drawn where a player can only win by stalemate, because their bishop is trapped"):
+    val position = FullFen("8/1p6/1P6/Bp6/8/1P6/8/5b2 w - - 0 1")
+    val trapped = fenToGame(position, Antichess).playMoves(Square.B3 -> Square.B4).get
+    assertNot(trapped.position.autoDraw)
+    assertNot(trapped.position.end)
+    val game = trapped.playMoves(Square.F1 -> Square.E2).get
+    assert(game.position.end)
+    assertEquals(game.position.winner, Some(White))
+
   test("Opponent has insufficient material when there are only two remaining knights on same color squares"):
     val position = FullFen("8/8/3n2N1/8/8/8/8/8 w - -")
     val game = fenToGame(position, Antichess).playMoves(Square.G6 -> Square.F4).get

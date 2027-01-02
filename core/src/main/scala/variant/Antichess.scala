@@ -66,8 +66,9 @@ case object Antichess
     justOneKnightEach(position) && !allOnSameColourSquares(position)
 
   // No player can win if the only remaining pieces are opposing bishops on different coloured
-  // diagonals. There may be pawns that are incapable of moving and do not attack the right color
-  // of square to allow the player to force their opponent to capture their bishop, also resulting in a draw
+  // diagonals, except by stalemate. There may be pawns that are incapable of moving and do not
+  // attack the right color of square to allow the player to force their opponent to capture
+  // their bishop, also resulting in a draw
   override def isInsufficientMaterial(position: Position): Boolean =
     // Exit early if we are not in a board with only bishops and pawns
     if (position.bishops | position.pawns) != position.occupied then false
@@ -86,7 +87,8 @@ case object Antichess
         yield whiteBishopLight != blackBishopLight && whitePawns.forall(
           pawnNotAttackable(_, blackBishopLight, position)
         ) && blackPawns.forall(pawnNotAttackable(_, whiteBishopLight, position)))
-          .getOrElse(false)
+          .getOrElse(false) &&
+        Color.all.forall(position.withColor(_).legalMoves.nonEmpty)
 
   // In this game variant, a king is a valid promotion
   override def isValidPromotion(_promotion: Option[PromotableRole]): Boolean = true

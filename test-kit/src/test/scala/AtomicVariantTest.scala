@@ -403,6 +403,23 @@ class AtomicVariantTest extends ChessTest:
         assertNot(game.position.autoDraw)
         assertNot(game.position.end)
 
+  test("Not draw inappropriately on pawn captures that may become legal when kings move"):
+    // 1. Kf5 Kc4 2. exd5#
+    val position = FullFen("8/8/4K3/3pp3/3PP3/3k4/8/8 w - - 0 1")
+    val game = fenToGame(position, Atomic)
+    assertNot(game.position.autoDraw)
+    assertNot(game.position.end)
+
+  test("Not draw inappropriately if a bishop can mate in a closed position with doubled pawns"):
+    val position = FullFen("8/1p6/1P6/kPB5/p7/P7/8/K7 w - - 0 1")
+    val game = fenToGame(position, Atomic)
+    assertNot(game.position.autoDraw)
+    assertNot(game.position.end)
+    game
+      .playMove(Square.C5, Square.B4)
+      .assertRight: game =>
+        assertEquals(game.position.winner, Some(White))
+
   test("Checkmate overrides closed position"):
     val position = FullFen("8/8/b1p5/kpP5/p3K3/PP6/8/8 w - - 0 1")
     fenToGame(position, Atomic)

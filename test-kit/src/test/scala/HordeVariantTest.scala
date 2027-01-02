@@ -68,6 +68,14 @@ class HordeVariantTest extends ChessTest:
     assertNot(game.position.autoDraw)
     assertNot(Horde.isInsufficientMaterial(game.position))
 
+  test("Must not be insufficient winning material for horde with knight and two same color bishops left"):
+    // 1. Nf6+ Kh8 2. Bhg7#
+    val position = FullFen("5Bk1/8/7B/3N4/8/8/8/8 w - - 0 1")
+    val game = fenToGame(position, Horde)
+    assertNot(game.position.playerHasInsufficientMaterial)
+    assertNot(game.position.opponentHasInsufficientMaterial)
+    assertNot(Horde.isInsufficientMaterial(game.position))
+
   test("Must not be insufficient winning material for king with queen and rook left"):
     val position = FullFen("8/5k2/7q/7P/6rP/6P1/6P1/8 b - - 0 52")
     val game = fenToGame(position, Horde)

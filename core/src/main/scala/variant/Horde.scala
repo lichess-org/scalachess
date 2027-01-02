@@ -228,18 +228,10 @@ case object Horde
             || pieces.knight >= 2
             || pieces.pawn >= 2)
       // hordeNum == 3
-      else
-        // A king in the corner is mated by two knights and a bishop or three
-        // knights or the bishop pair and a knight/bishop.
-        if (horde.knight == 2 && horde.bishop == 1)
-          || horde.knight == 3
-          || board.hasBishopPair(White)
-        then false
-        // White has two same color bishops and a knight.
-        // A king on A1 is mated by a bishop on B2, a bishop on C1 and a
-        // knight on C3, as long as there is another black piece to waste
-        // a tempo.
-        else piecesNum == 1
+      // A king in the corner is mated by any three minor pieces. In particular,
+      // two same color bishops and a knight can mate a lone king: A king on A1
+      // is mated by bishops on A3 and B2 and a knight on C3.
+      else false
 
 enum SquareColor:
   case Light

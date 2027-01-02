@@ -281,6 +281,14 @@ class CrazyhouseVariantTest extends ChessTest:
       ).position.opponentHasInsufficientMaterial
     )
 
+  test("insufficient mating material: not draw when player's drop prevents stalemate"):
+    assertNot(
+      fenToGame(
+        FullFen("k7/Pp6/1P6/8/8/8/8/6K1/N w - - 0 1"),
+        Crazyhouse
+      ).position.opponentHasInsufficientMaterial
+    )
+
   test("insufficient mating material: draw when stalemate on next move guaranteed"):
     assert(
       fenToGame(

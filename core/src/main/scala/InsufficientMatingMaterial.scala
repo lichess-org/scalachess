@@ -15,17 +15,17 @@ object InsufficientMatingMaterial:
 
   /*
    * Returns true if a pawn cannot progress forward because it is blocked by a pawn
-   * and it doesn't have any capture
+   * and it doesn't have any capture, not even one that is currently illegal,
+   * because that may change when the king moves.
    */
   def pawnBlockedByPawn(pawn: Square, position: Position): Boolean =
     position
       .pieceAt(pawn)
       .exists(p =>
         p.is(Pawn) &&
-          position.withColor(p.color).generateMovesAt(pawn).isEmpty && {
-            val blockingPosition = pawn.nextRank(p.color)
-            blockingPosition.flatMap(position.pieceAt).exists(_.is(Pawn))
-          }
+          pawn.nextRank(p.color).flatMap(position.pieceAt).exists(_.is(Pawn)) &&
+          pawn.pawnAttacks(p.color).isDisjoint(position.byColor(!p.color)) &&
+          position.withColor(p.color).genEnPassant(pawn.bb).isEmpty
       )
 
   /*

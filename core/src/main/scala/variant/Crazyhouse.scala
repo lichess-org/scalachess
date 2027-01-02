@@ -92,7 +92,7 @@ case object Crazyhouse
       m.castle.exists(c => c.isStandard && m.dest != c.rook)
     )
 
-  private def canDropStuff(position: Position): Boolean =
+  private[chess] def canDropStuff(position: Position): Boolean =
     position.crazyData.exists { (data: Data) =>
       val pocket = data.pockets(position.color)
       pocket.nonEmpty && possibleDrops(position).fold(true) { squares =>
